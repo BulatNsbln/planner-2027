@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Планер 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5a6570,#9aa6b2);
+--panel:light-dark(#f4f6f8,#1a2128);
+--work:light-dark(#e8edf2,#26303a);--workInk:light-dark(#101418,#dfe6ec);
+--off:light-dark(#e2453c,#e2574e);--offInk:#ffffff;
+--line:light-dark(#dde3e8,#2b343d);--focus:light-dark(#1e63d6,#7fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:800;margin:0 0 18px}
+.figs{display:flex;flex-wrap:wrap;gap:12px 28px;margin:0 0 14px}
+.fig{display:flex;align-items:center;gap:12px}
+.fig b{font-size:clamp(28px,4vw,40px);font-weight:800;line-height:1}
+.fig span{color:var(--mute);font-size:15px;line-height:1.25}
+.sw{width:22px;height:22px;border-radius:6px;flex:none;display:inline-block}
+.sw.w{background:var(--work);outline:1px solid var(--line)}.sw.o{background:var(--off)}
+.hint{margin:0 0 22px;color:var(--mute);font-size:15px}
+.hint b{color:var(--ink)}
+.year{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:28px 24px}
+.m h2{font-size:18px;font-weight:700;margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.m h2 small{font-size:13px;font-weight:600;color:var(--mute)}
+.g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.h{font-size:13px;color:var(--mute);text-align:center;padding-bottom:2px}
+.d{aspect-ratio:1;display:grid;place-items:center;border-radius:6px;font:600 14px/1 Manrope,system-ui,sans-serif;position:relative;font-variant-numeric:tabular-nums;border:0;padding:0;cursor:pointer;overflow:hidden}
+.d:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.d.w{background:var(--work);color:var(--workInk)}
+.d.o{background:var(--off);color:var(--offInk)}
+.d.s::after{content:"";position:absolute;right:4px;top:4px;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.55}
+.d.sel{outline:3px solid var(--ink);outline-offset:1px}
+.d.past{opacity:.38}
+.fig.fl{padding-left:20px;border-left:2px solid var(--line)}
+.fig.fl b{color:var(--focus)}
+.d.past::before{content:"";position:absolute;left:10%;right:10%;top:50%;height:2px;margin-top:-1px;background:currentColor;transform:rotate(-38deg);pointer-events:none}
+.d.today{outline:3px solid var(--focus);outline-offset:1px}
+#fake{margin:-12px 0 22px;padding:10px 14px;border-radius:10px;background:var(--panel);font-size:15px}
+#fake[hidden]{display:none}
+.d.rng{box-shadow:inset 0 0 0 2px var(--ink)}
+.d.has{color:#fff;text-shadow:0 1px 2px rgb(0 0 0/.55)}
+.d.has.o{box-shadow:inset 0 0 0 3px var(--off)}
+.tg{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 10px}
+.tg label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:600}
+.tg input{appearance:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;margin:0;cursor:pointer;flex:none;transition:background .15s}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.3);transition:transform .15s}
+.tg input:checked{background:var(--ink)}
+.tg input:checked::after{transform:translateX(18px)}
+.tg input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.tg input,.tg input::after{transition:none}}
+.hideO .d.o{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.hideO .d.has.o{color:#fff;box-shadow:none}
+.hideO .fig.fo{opacity:.35}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;font:700 17px/1.35 Manrope,system-ui,sans-serif;max-width:min(320px,90vw);box-shadow:0 6px 24px rgb(0 0 0/.25)}
+#tip[hidden]{display:none}
+#tip div{display:flex;align-items:center;gap:8px}
+#tip i{width:14px;height:14px;border-radius:4px;flex:none}
+#tip small{display:block;font-weight:600;font-size:14px;opacity:.75;margin-bottom:2px}
+.mine{margin-top:40px}
+.mine h2{font-size:24px;font-weight:800;margin:0 0 12px}
+.mine ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.mine li{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;background:var(--panel);border-radius:10px}
+.mine li .t{flex:1 1 180px;overflow-wrap:anywhere}
+.mine li .dt{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.empty{color:var(--mute);margin:0}
+button.b{font:600 15px Manrope,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.b.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.b:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.notes{color:var(--mute);font-size:15px;max-width:70ch;margin-top:32px}
+.notes p{margin:0 0 8px}
+#sheet{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -8px 30px rgb(0 0 0/.18);padding:16px max(5vw,16px) calc(16px + env(safe-area-inset-bottom,0px));z-index:10}
+#sheet[hidden]{display:none}
+#sheet .in{max-width:720px;margin:0 auto;display:grid;gap:12px}
+#sheet h3{margin:0;font-size:18px}
+.cols{display:flex;flex-wrap:wrap;gap:8px}
+.cols label{position:relative;cursor:pointer}
+.cols input{position:absolute;opacity:0;width:1px;height:1px}
+.cols span{display:block;width:40px;height:40px;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 0 0 2px var(--bg)}
+.cols input:checked+span{border-color:var(--ink)}
+.cols input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
+#txt{font:16px Manrope,system-ui,sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+#txt:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<main class="band"><div class="wrap">
+<h1>Планер 2027: <span id="nH">247</span> рабочих дней</h1>
+<div class="figs">
+<div class="fig"><i class="sw w"></i><b id="nW">247</b><span>рабочих<br>дней</span></div>
+<div class="fig fo"><i class="sw o"></i><b id="nO">118</b><span>выходных<br>и праздников</span></div>
+<div class="fig fl"><b id="nL">–</b><span>дней до конца 2027<br><span id="nLW"></span></span></div>
+</div>
+<div class="tg">
+<label for="tgO"><input type="checkbox" role="switch" id="tgO" checked>Выходные и праздники</label>
+</div>
+<p class="hint" id="hint">Чтобы добавить свою отметку, нажмите на <b>первый день</b>, потом на <b>последний</b>. Для одного дня нажмите на него дважды.</p>
+<p id="fake" hidden></p>
+<div class="year" id="year"></div>
+<section class="mine">
+<h2>Мои отметки</h2>
+<ul id="list"></ul>
+<p class="empty" id="empty">Пока ничего нет. Отметки хранятся только в этом браузере.</p>
+</section>
+<div class="notes">
+<p>По производственному календарю России в 2027 году 247 рабочих дней и 118 выходных и праздничных.</p>
+<p>Прошедшие дни зачёркнуты, сегодняшний обведён. Для проверки можно задать другую дату в консоли браузера: <b>setToday('30.05.2027')</b>, вернуть настоящую: <b>resetToday()</b>.</p>
+<p>Переносы: суббота 20 февраля рабочая, вместо неё выходной 22 февраля; 2 января перенесено на 5 ноября, 3 января на 31 декабря. Точкой в углу отмечены сокращённые предпраздничные дни: 20 февраля, 30 апреля, 11 июня, 3 ноября.</p>
+</div>
+</div></main>
+<div id="tip" hidden></div>
+<div id="sheet" hidden role="dialog" aria-labelledby="shT">
+<form class="in" id="form">
+<h3 id="shT">Новая отметка</h3>
+<div class="cols" id="cols"></div>
+<input id="txt" type="text" maxlength="120" placeholder="Подпись, например «Отпуск»" autocomplete="off">
+<div class="row">
+<button class="b p" type="submit" id="save">Сохранить</button>
+<button class="b" type="button" id="cancel">Отмена</button>
+</div>
+</form>
+</div>
+<script>
+{
+const Y=2027,SK='cal2027-marks';
+const M=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const MG=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const H=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const C=['#1565c0','#4fc3f7','#00897b','#2e7d32','#9ccc65','#7b1fa2','#b39ddb','#d500f9','#6d4c41','#263238'];
+const key=(m,d)=>m*100+d;
+const off=new Set([101,102,103,104,105,106,107,108,222,223,308,503,510,614,1104,1105,1231]);
+const workDay=new Set([220]);
+const short=new Set([220,430,611,1103]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=k=>`${k%100} ${MG[Math.floor(k/100)-1]}`;
+const range=(s,e)=>s===e?fmt(s):`${fmt(s)} – ${fmt(e)}`;
+const col=x=>C[x.c]||C[0];
+
+let marks=[];
+try{const r=JSON.parse(localStorage.getItem(SK)||'[]');if(Array.isArray(r))marks=r.filter(x=>x&&Number.isInteger(x.s)&&Number.isInteger(x.e))}catch(e){}
+const persist=()=>{try{localStorage.setItem(SK,JSON.stringify(marks))}catch(e){}};
+
+let tw=0,to=0;
+document.getElementById('year').innerHTML=M.map((name,i)=>{
+  const m=i+1,days=new Date(Y,m,0).getDate(),lead=(new Date(Y,i,1).getDay()+6)%7;
+  let cells=H.map(h=>`<div class="h">${h}</div>`).join('')+'<div></div>'.repeat(lead),w=0;
+  for(let d=1;d<=days;d++){
+    const k=key(m,d),wd=(new Date(Y,i,d).getDay()+6)%7;
+    const isWork=workDay.has(k)||(wd<5&&!off.has(k));
+    const c=isWork?'w':'o';
+    if(c==='w'){tw++;w++}else to++;
+    cells+=`<button type="button" class="d ${c}${short.has(k)?' s':''}" data-k="${k}" aria-label="${d} ${MG[i]}">${d}</button>`;
+  }
+  return `<section class="m"><h2>${name}<small>${w} раб.</small></h2><div class="g">${cells}</div></section>`;
+}).join('');
+document.getElementById('nW').textContent=tw;
+document.getElementById('nH').textContent=tw;
+document.getElementById('nO').textContent=to;
+
+const cellEls=[...document.querySelectorAll('.d')];
+const byKey=new Map(cellEls.map(b=>[+b.dataset.k,b]));
+const list=document.getElementById('list'),empty=document.getElementById('empty');
+const hint=document.getElementById('hint'),hintHTML=hint.innerHTML;
+const sheet=document.getElementById('sheet'),txt=document.getElementById('txt'),cols=document.getElementById('cols'),shT=document.getElementById('shT');
+cols.innerHTML=C.map((c,i)=>`<label><input type="radio" name="col" value="${i}" id="col${i}"${i?'':' checked'}><span style="background:${c}"></span></label>`).join('');
+
+let start=null,draft=null,editId=null;
+
+function render(){
+  marks.sort((a,b)=>a.s-b.s||a.e-b.e);
+  for(const b of cellEls){
+    const k=+b.dataset.k,hit=marks.filter(x=>x.s<=k&&k<=x.e),n=hit.length;
+    b.classList.toggle('has',n>0);
+    b.style.background=n===0?'':n===1?col(hit[0]):`linear-gradient(90deg,${hit.map((x,j)=>`${col(x)} ${(j*100/n).toFixed(2)}% ${((j+1)*100/n).toFixed(2)}%`).join(',')})`;
+    b.setAttribute('aria-label',b.textContent+' '+MG[Math.floor(k/100)-1]+(n?': '+hit.map(x=>x.t||'Без подписи').join(', '):''));
+    b.classList.toggle('sel',start===k);
+    b.classList.toggle('rng',!!draft&&draft.s<=k&&k<=draft.e);
+  }
+  list.innerHTML=marks.map(x=>`<li><i class="sw" style="background:${C[x.c]||C[0]}"></i><span class="t">${esc(x.t||'Без подписи')}<br><span class="dt">${range(x.s,x.e)}</span></span><button class="b" type="button" data-ed="${esc(x.id)}">Изменить</button><button class="b" type="button" data-del="${esc(x.id)}">Удалить</button></li>`).join('');
+  empty.hidden=marks.length>0;
+}
+
+function openSheet(){
+  shT.textContent=(editId?'Отметка: ':'Новая отметка: ')+range(draft.s,draft.e);
+  sheet.hidden=false;txt.focus();
+}
+function closeSheet(){
+  sheet.hidden=true;draft=null;editId=null;start=null;txt.value='';
+  document.getElementById('col0').checked=true;hint.innerHTML=hintHTML;render();
+}
+
+document.getElementById('year').addEventListener('click',ev=>{
+  tip.hidden=true;const b=ev.target.closest('.d');if(!b||!sheet.hidden)return;
+  const k=+b.dataset.k;
+  if(start===null){start=k;hint.innerHTML=`Начало: <b>${fmt(k)}</b>. Теперь нажмите на последний день.`;render();return}
+  draft={s:Math.min(start,k),e:Math.max(start,k)};start=null;render();openSheet();
+});
+
+document.getElementById('form').addEventListener('submit',ev=>{
+  ev.preventDefault();if(!draft)return;
+  const c=+(cols.querySelector('input:checked')?.value||0),t=txt.value.trim();
+  if(editId){const x=marks.find(m=>m.id===editId);if(x){x.c=c;x.t=t}}
+  else marks.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),s:draft.s,e:draft.e,c,t});
+  persist();closeSheet();
+});
+document.getElementById('cancel').addEventListener('click',closeSheet);
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&(!sheet.hidden||start!==null))closeSheet()});
+
+list.addEventListener('click',ev=>{
+  const d=ev.target.closest('[data-del]'),e=ev.target.closest('[data-ed]');
+  if(d){marks=marks.filter(x=>x.id!==d.dataset.del);persist();render()}
+  if(e){const x=marks.find(m=>m.id===e.dataset.ed);if(!x)return;
+    editId=x.id;draft={s:x.s,e:x.e};txt.value=x.t||'';
+    const r=document.getElementById('col'+(x.c||0));if(r)r.checked=true;render();openSheet()}
+});
+
+const tip=document.getElementById('tip'),yearEl=document.getElementById('year');
+function showTip(b){
+  const k=+b.dataset.k,hit=marks.filter(x=>x.s<=k&&k<=x.e);
+  if(!hit.length){tip.hidden=true;return}
+  tip.innerHTML=`<small>${fmt(k)}</small>`+hit.map(x=>`<div><i style="background:${col(x)}"></i>${esc(x.t||'Без подписи')}</div>`).join('');
+  tip.hidden=false;
+  const r=b.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+  let top=r.top-h-8;if(top<8)top=r.bottom+8;
+  tip.style.top=top+'px';
+  tip.style.left=Math.max(8,Math.min(window.innerWidth-w-8,r.left+r.width/2-w/2))+'px';
+}
+yearEl.addEventListener('mouseover',ev=>{const b=ev.target.closest('.d');if(b)showTip(b);else tip.hidden=true});
+yearEl.addEventListener('mouseleave',()=>{tip.hidden=true});
+yearEl.addEventListener('focusin',ev=>{const b=ev.target.closest('.d');if(b)showTip(b)});
+yearEl.addEventListener('focusout',()=>{tip.hidden=true});
+window.addEventListener('scroll',()=>{tip.hidden=true},{passive:true});
+
+
+const VK='cal2027-view',tgO=document.getElementById('tgO');
+try{const v=JSON.parse(localStorage.getItem(VK)||'{}');if(v.o===false)tgO.checked=false}catch(e){}
+function applyView(){
+  document.body.classList.toggle('hideO',!tgO.checked);
+  try{localStorage.setItem(VK,JSON.stringify({o:tgO.checked}))}catch(e){}
+}
+tgO.addEventListener('change',applyView);
+applyView();
+
+const TK='cal2027-fake-today',fakeEl=document.getElementById('fake');
+function parseDate(s){const m=/^(\d{2})\.(\d{2})\.(\d{4})$/.exec(String(s).trim());if(!m)return null;const d=+m[1],mo=+m[2],y=+m[3],t=new Date(y,mo-1,d);if(t.getFullYear()!==y||t.getMonth()!==mo-1||t.getDate()!==d)return null;return{y,mo,d}}
+let fakeDate=null;try{localStorage.removeItem(TK)}catch(e){}
+function getToday(){const p=fakeDate&&parseDate(fakeDate);if(p)return{...p,fake:true};const n=new Date();return{y:n.getFullYear(),mo:n.getMonth()+1,d:n.getDate(),fake:false}}
+function applyPast(){
+  const t=getToday(),tk=key(t.mo,t.d);
+  for(const b of cellEls){const k=+b.dataset.k;b.classList.toggle('past',t.y>Y||(t.y===Y&&k<tk));b.classList.toggle('today',t.y===Y&&k===tk)}
+  const left=Math.max(0,Math.round((new Date(Y,11,31)-new Date(t.y,t.mo-1,t.d))/864e5)+1);
+  const wl=cellEls.filter(b=>b.classList.contains('w')&&!b.classList.contains('past')).length;
+  document.getElementById('nL').textContent=left;
+  document.getElementById('nLW').textContent=`из них рабочих ${wl}`;
+  fakeEl.hidden=!t.fake;
+  if(t.fake)fakeEl.textContent=`Тестовая дата: ${t.d} ${MG[t.mo-1]} ${t.y}. Чтобы вернуть настоящую, выполните resetToday() в консоли или перезагрузите страницу.`;
+}
+window.setToday=s=>{const p=parseDate(s);if(!p)return 'Формат даты: setToday(\'30.05.2027\')';fakeDate=String(s).trim();applyPast();return `Сегодня считается ${p.d} ${MG[p.mo-1]} ${p.y}`};
+window.resetToday=()=>{fakeDate=null;applyPast();return 'Вернул настоящую дату'};
+applyPast();
+setInterval(applyPast,60000);
+
+render();
+}
+</script>
+</body>
+</html>
