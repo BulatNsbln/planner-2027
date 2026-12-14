@@ -142,6 +142,9 @@ const short=new Set([220,430,611,1103]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=k=>`${k%100} ${MG[Math.floor(k/100)-1]}`;
 const range=(s,e)=>s===e?fmt(s):`${fmt(s)} – ${fmt(e)}`;
+const toDate=k=>new Date(Y,Math.floor(k/100)-1,k%100);
+const plural=(n,a,b,c)=>{const t=n%10,h=n%100;return t===1&&h!==11?a:t>=2&&t<=4&&(h<12||h>14)?b:c};
+const dur=(s,e)=>{const n=Math.round((toDate(e)-toDate(s))/864e5)+1;return `${n} ${plural(n,'день','дня','дней')}`};
 const col=x=>C[x.c]||C[0];
 
 let marks=[];
@@ -184,7 +187,7 @@ function render(){
     b.classList.toggle('sel',start===k);
     b.classList.toggle('rng',!!draft&&draft.s<=k&&k<=draft.e);
   }
-  list.innerHTML=marks.map(x=>`<li><i class="sw" style="background:${C[x.c]||C[0]}"></i><span class="t">${esc(x.t||'Без подписи')}<br><span class="dt">${range(x.s,x.e)}</span></span><button class="b" type="button" data-ed="${esc(x.id)}">Изменить</button><button class="b" type="button" data-del="${esc(x.id)}">Удалить</button></li>`).join('');
+  list.innerHTML=marks.map(x=>`<li><i class="sw" style="background:${C[x.c]||C[0]}"></i><span class="t">${esc(x.t||'Без подписи')}<br><span class="dt">${range(x.s,x.e)} (${dur(x.s,x.e)})</span></span><button class="b" type="button" data-ed="${esc(x.id)}">Изменить</button><button class="b" type="button" data-del="${esc(x.id)}">Удалить</button></li>`).join('');
   empty.hidden=marks.length>0;
 }
 
